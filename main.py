@@ -1,35 +1,35 @@
 # import kagglehub
 import pandas as pd
+import plotly.express as px
+import plotly.subplots as ps
+import plotly.graph_objects as go
+
+DATA_PATH = 'data/SuperMarketAnalysis.csv'
 
 
 def main():
-    path = "data/SuperMarketAnalysis.csv"
+    pd.options.plotting.backend = 'plotly'
 
-    data_file = pd.read_csv(path)
-    print("Данные успешно считаны")
-    # dict[str, dict[str, dict[float, int]]] <- примерно так
-    general_dictionary = dict()
+    data = pd.read_csv(DATA_PATH)
+    subset = data[['City', 'Gender', 'Rating']]
 
-    for index, row in data_file.iterrows():
-        city = str(row["City"])
-        gender = str(row["Gender"])
-        rating = float(row["Rating"])
+    cr_mean = subset.groupby(['City', 'Gender'])['Rating'].mean().reset_index()
+    cr_median = subset.groupby(['City', 'Gender'])['Rating'].median().reset_index()
 
-        if city not in general_dictionary:
-            general_dictionary[city] = {}
+    mean_bar = px.bar(cr_mean, x='City', y='Rating', color='Gender', barmode='group')
+    median_bar = px.bar(cr_median, x='City', y='Rating', color='Gender', barmode='group')
 
-        if gender not in general_dictionary[city]:
-            general_dictionary[city][gender] = {}
+    fig = ps.make_subplots(rows=1, cols=2, subplot_titles=('Среднее', 'Медиана'))
+    fig.add_trace(mean_bar.data[0], row=1, col=1)
+    fig.add_trace(mean_bar.data[1], row=1, col=1)
+    fig.add_trace(median_bar.data[0], row=1, col=2)
+    fig.add_trace(median_bar.data[1], row=1, col=2)
 
-        if rating in general_dictionary[city][gender]:
-            general_dictionary[city][gender][rating] += 1
-        else:
-            general_dictionary[city][gender][rating] = 1
+    fig.show()
 
-
-    print("q")
-        
+    print('Среднее:\n', cr_mean)
+    print('Медиана:\n', cr_median)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
